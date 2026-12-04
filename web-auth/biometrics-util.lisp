@@ -105,15 +105,6 @@ Return the generated challenge and the JSON response."
           (client-data-json (base64url-decode client-data-b64)))
 
       (validate-client-data-json client-data-json user-id "webauthn.create")
-      ;; (multiple-value-bind (client-type client-challenge client-origin)
-      ;;     (parse-client-data-json client-data-json)
-      ;;   (unless (string= client-type "webauthn.create")
-      ;;     (error "Invalid clientData type: ~A." client-type))
-      ;;   (unless (equal client-challenge (base64url-encode (coerce expected-challenge 'octets)))
-      ;;     (error "Challenge mismatch: ~A." client-challenge))
-
-      ;;   (unless (string= client-origin (expected-origin))
-      ;;     (error "Origin mismatch: ~A." client-origin))
 
         (multiple-value-bind (fmt auth-data att-stmt)
             (parse-attestation-object attestation-object)
@@ -214,24 +205,26 @@ SIGNATURE is the DER-encoded ECDSA signature from WebAuthn."
             (declare (ignore flags aaguid cred-id cred-pubkey))
             (validate-rpid rp-id-hash)
             
-            (let* ((user-credential (find-credential-by-id raw-id)) ;; we also should have the user ID by this point too
-                   (stored-pubkey (jfh-auth:public-key user-credential))
-                   (stored-sign-count (jfh-auth:sign-count user-credential)))
-              (let* ((client-hash (sha256-bytes client-data-json))
-                     (signed-bytes (concatenate 'octets
-                                                auth-data
-                                                client-hash)))
-                (unless (verify-signature stored-pubkey signed-bytes signature)
-                  (error "Invalid signature")))
-              (when (and stored-sign-count
-                         (> new-sign-count stored-sign-count))
-                (update-credential-sign-count user-credential new-sign-count))
+            (let* ((user-credential (find-credential-by-id raw-id))) ;; we also should have the user ID by this point too
+              (if user-credential
+                  (let ((stored-pubkey (jfh-auth:public-key user-credential))
+                        (stored-sign-count (jfh-auth:sign-count user-credential)))
+                    (let* ((client-hash (sha256-bytes client-data-json))
+                           (signed-bytes (concatenate 'octets
+                                                      auth-data
+                                                      client-hash)))
+                      (unless (verify-signature stored-pubkey signed-bytes signature)
+                        (error "Invalid signature")))
+                    (when (and stored-sign-count
+                               (> new-sign-count stored-sign-count))
+                      (update-credential-sign-count user-credential new-sign-count))
 
-              (jfh-auth:refresh-mfa-expiration (jfh-store:user-id user-credential) 'jfh-auth:webauthn-mfa)
+                    (jfh-auth:refresh-mfa-expiration (jfh-store:user-id user-credential) 'jfh-auth:webauthn-mfa)
 
-              (when (jfh-configuration:enable-console-logging (jfh-configuration:get-configuration 'jfh-configuration:app))
-                (format t "Finished login!~%"))
-              (respond-json '(("status" . "ok"))))))))))
+                    (when (jfh-configuration:enable-console-logging (jfh-configuration:get-configuration 'jfh-configuration:app))
+                      (format t "Finished login!~%"))
+                    (respond-json '(("status" . "ok"))))
+                  nil))))))))
 
 (defun user-webauthn-credentials (user-id)
   "Return list/vector of credentials for user"
@@ -249,12 +242,14 @@ SIGNATURE is the DER-encoded ECDSA signature from WebAuthn."
 (defun find-credential-by-id (credential-id)
   "Lookup credential for user by credential-id bytes"
   (let ((readable-object (find-user-by-credential credential-id)))
-    (make-instance 'jfh-auth:webauthn-info
+    (if readable-object
+        (make-instance 'jfh-auth:webauthn-info
                    :data-id ""
                    :credential-id (jfh-auth:credential-id readable-object)
                    :user-id (jfh-store:user-id readable-object)
                    :public-key (jfh-auth:public-key-readable readable-object)
-                   :sign-count (jfh-auth:sign-count readable-object))))
+                   :sign-count (jfh-auth:sign-count readable-object))
+        nil)))
 
 (defun update-credential-sign-count (credential new-count)
   "Persist updated sign count"

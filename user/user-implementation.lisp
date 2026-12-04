@@ -93,6 +93,7 @@
       (format stream
 	      "User ID: ~A, User Name: ~S" user-id user-login))))
 
+;; TODO the next 3 could be implementations of 1 GF
 (defmethod make-user-login-index-entry ((application-user application-secure-user))
   "Input: application-secure-user. Output: user login index entry."
   (make-instance 'user-login-index-entry

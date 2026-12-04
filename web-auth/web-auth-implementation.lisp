@@ -117,7 +117,9 @@
 (defmethod jfh-user:get-user-info ((user-login application-user-webauthn-credentials))
   "Search for user info in file system."
   (let ((user-index-entry (jfh-store:make-instance* 'user-webauthn-credential-index-entry :where `(:user-credential-id ,(user-credential-id user-login)))))
-    (jfh-store:make-instance* 'jfh-auth:webauthn-info-readable :user-id (jfh-store:user-id user-index-entry))))
+    (if user-index-entry
+        (jfh-store:make-instance* 'jfh-auth:webauthn-info-readable :user-id (jfh-store:user-id user-index-entry))
+        nil)))
 
 (defmethod jfh-user:save-application-user ((application-user jfh-auth:webauthn-info-readable))
   "Input: webauthn-info-readable. Persist user's webauthn info."
