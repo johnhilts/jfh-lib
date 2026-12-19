@@ -19,6 +19,7 @@
    #:user-index-entry
    #:user-login-index-entry
    #:user-api-key-index-entry
+   #:user-fingerprint-index-entry
    #:make-user-login-index-entry
    #:make-application-user
    #:read-user-info

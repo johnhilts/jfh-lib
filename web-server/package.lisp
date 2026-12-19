@@ -15,6 +15,7 @@
    #:get-form-object
    #:getv
    #:fetch-or-create-user-session
+   #:get-current-api-key-from-request
    #:site-origin
    #:site-display-name
    #:site-registrable-domain

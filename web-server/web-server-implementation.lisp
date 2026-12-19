@@ -25,6 +25,9 @@
   (when (next-method-p)
     (call-next-method)))
 
+(defun get-current-api-key-from-request ()
+  (cl+ssl:certificate-fingerprint (tbnl:get-peer-ssl-certificate)))
+
 (defmethod tbnl:process-connection :around ((tbnl:*acceptor* ssl-client-cert-acceptor) (socket t))
   (handler-bind
       ((sb-bsd-sockets:socket-error
@@ -46,6 +49,11 @@
          (lambda (e)
            (when (jfh-configuration:enable-console-logging (jfh-configuration:get-configuration 'jfh-configuration:app))
              (format t "~&[process-connection :around] SSL error SSL: ~A~%" e))
+           (return-from tbnl:process-connection)))
+       (cl+ssl::ssl-error
+         (lambda (e)
+           (when (jfh-configuration:enable-console-logging (jfh-configuration:get-configuration 'jfh-configuration:app))
+             (format t "~&[process-connection :around] SSL error: ~A~%" e))
            (return-from tbnl:process-connection))))
     (call-next-method)))
 

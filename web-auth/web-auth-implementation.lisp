@@ -108,11 +108,13 @@
     ((member 'jfh-auth:webauthn-mfa need-mfa-check)
      (prompt-webauthn tbnl:*request* user-id enabled-mfa-schemes))))
 
-(defmethod tbnl:handle-request :after ((tbnl:*acceptor* jfh-web-server:ssl-client-cert-acceptor) (tbnl:*request* tbnl:request))
-  (unless (jfh-web-server:can-skip-certificate-auth)
-    (setf jfh-security:*key* (cl+ssl:certificate-fingerprint (tbnl:get-peer-ssl-certificate))))
-  (when (next-method-p)
-    (call-next-method)))
+;; (defmethod tbnl:handle-request :after ((tbnl:*acceptor* jfh-web-server:ssl-client-cert-acceptor) (tbnl:*request* tbnl:request))
+;;   ;; (unless (jfh-web-server:can-skip-certificate-auth)
+;;   ;;   ;; (setf jfh-security:*key* (cl+ssl:certificate-fingerprint (tbnl:get-peer-ssl-certificate))) ;; NOTE: this breaks multi-user support
+;;   ;;   (setf jfh-security:*fetch-key-fallback* ????))
+;;   ;; <-- FINISH THIS!! maybe move up the stack so each app can control this directly
+;;   (when (next-method-p)
+;;     (call-next-method)))
 
 (defmethod jfh-user:get-user-info ((user-login application-user-webauthn-credentials))
   "Search for user info in file system."

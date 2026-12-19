@@ -5,6 +5,7 @@
   "Just for abstracting how we get the TOTP key"
   (let* ((cached-totp-key (gethash user-id jfh-auth:*totp-keys*))
          (totp-info (jfh-auth:get-totp-info (make-instance 'jfh-user:application-user-id :user-id user-id)))
+         (jfh-security:*user-api-key* (jfh-web-server:get-current-api-key-from-request))
          (totp-key (or cached-totp-key (if totp-info (jfh-security:decrypt totp-info) ""))))
     (setf
      (gethash user-id jfh-auth:*totp-keys*)

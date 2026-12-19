@@ -17,7 +17,7 @@
 (defclass user-settings (flat-file)
   ((%user-id :reader user-id :initarg :user-id))) ;; user settings in users/{user-id}/ sub-folder
 (defclass user-data (flat-file)
-  ((%data-id :reader data-id :initarg :data-id)
+  ((%data-id :reader data-id :initarg :data-id :documentation "To auto-generate a GUID for %DATA-ID, use an empty string argument for :DATA-ID when making an instance of USER-DATA or a sub-class.")
    (%user-id :reader user-id :initarg :user-id))) ;; data in users/{user-id}/ sub-folder
 (defclass user-data-large (user-data) ()) ;; unused for now, but meant to handle large datasets that are difficult to just READ
 (defclass config-data (flat-file) ()) ;; configuration data in app root folder

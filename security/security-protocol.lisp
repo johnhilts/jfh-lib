@@ -12,7 +12,7 @@
     :reader iv
     :initarg :iv)))
 
-(defgeneric get-encryption-key (chasi-configuration user-api-key))
+(defgeneric get-encryption-key (configuration user-api-key))
 
 (defgeneric cache-encryption-key (user-identifier))
 

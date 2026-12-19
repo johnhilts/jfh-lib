@@ -11,5 +11,7 @@
    #:generate-random-iv
    #:fetch-key
    #:cipher
-   #:*chasi-encryption-keys*
-   #:*key*))
+   #:*encryption-key*
+   #:*user-api-key*
+   #:*cache-encryption-key*
+   #:*fetch-key-fallback*))
